@@ -1,0 +1,53 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - run: ./mvnw -B -ntp verify
+
+  secret-scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - run: docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.30.1 git /repo --redact --no-banner
+
+  smoke:
+    runs-on: ubuntu-latest
+    needs: verify
+    timeout-minutes: 15
+    env:
+      COMPOSE: docker compose -f deploy/compose/compose.yaml
+    steps:
+      - uses: actions/checkout@v7
+      - name: Create throwaway local credentials
+        run: cp deploy/compose/.env.example deploy/compose/.env
+      - run: $COMPOSE up --build --detach --wait --wait-timeout 420
+      - name: Check metrics and non-root users
+        run: |
+          for port in 8080 8081 8082; do
+            curl -fsS "http://localhost:$port/actuator/prometheus" > /dev/null
+          done
+          for service in api-gateway identity-org-service finance-core-service; do
+            test "$($COMPOSE exec -T "$service" id -u)" != "0"
+          done
+      - if: failure()
+        run: $COMPOSE logs --no-color
