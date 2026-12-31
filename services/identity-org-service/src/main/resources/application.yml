@@ -1,0 +1,42 @@
+spring:
+  application:
+    name: identity-org-service
+  datasource:
+    # Runtime role: owns nothing and cannot change the schema.
+    url: ${IDENTITY_DB_URL:jdbc:postgresql://localhost:5432/identity}
+    username: identity_app
+    password: ${IDENTITY_APP_PASSWORD}
+    hikari:
+      maximum-pool-size: 10
+  flyway:
+    # Separate migration role (NFR-SEC-006).
+    url: ${spring.datasource.url}
+    user: identity_migrator
+    password: ${IDENTITY_MIGRATOR_PASSWORD}
+  lifecycle:
+    timeout-per-shutdown-phase: 30s
+
+server:
+  port: ${SERVER_PORT:8081}
+  shutdown: graceful
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      group:
+        readiness:
+          include: readinessState,db
+
+logging:
+  structured:
+    format:
+      console: logstash
+    json:
+      add:
+        service: identity-org-service
