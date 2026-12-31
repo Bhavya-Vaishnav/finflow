@@ -1,0 +1,71 @@
+name: finflow
+
+services:
+  postgres:
+    image: postgres:18
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set in .env}
+      IDENTITY_MIGRATOR_PASSWORD: ${IDENTITY_MIGRATOR_PASSWORD:?set in .env}
+      IDENTITY_APP_PASSWORD: ${IDENTITY_APP_PASSWORD:?set in .env}
+      FINANCE_MIGRATOR_PASSWORD: ${FINANCE_MIGRATOR_PASSWORD:?set in .env}
+      FINANCE_APP_PASSWORD: ${FINANCE_APP_PASSWORD:?set in .env}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      # PostgreSQL 18 images expect the volume here, not at .../data.
+      - pgdata:/var/lib/postgresql
+      - ./postgres-init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      # -h forces TCP, which stays closed until initialization has finished.
+      test: ["CMD-SHELL", "pg_isready -h localhost -U postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  identity-org-service:
+    build:
+      context: ../..
+      args:
+        MODULE: services/identity-org-service
+    environment:
+      SERVER_PORT: "8081"
+      IDENTITY_DB_URL: jdbc:postgresql://postgres:5432/identity
+      IDENTITY_MIGRATOR_PASSWORD: ${IDENTITY_MIGRATOR_PASSWORD:?set in .env}
+      IDENTITY_APP_PASSWORD: ${IDENTITY_APP_PASSWORD:?set in .env}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8081:8081"
+    read_only: true
+    tmpfs:
+      - /tmp
+
+  finance-core-service:
+    build:
+      context: ../..
+      args:
+        MODULE: services/finance-core-service
+    environment:
+      SERVER_PORT: "8082"
+    ports:
+      - "127.0.0.1:8082:8082"
+    read_only: true
+    tmpfs:
+      - /tmp
+
+  api-gateway:
+    build:
+      context: ../..
+      args:
+        MODULE: gateway
+    environment:
+      SERVER_PORT: "8080"
+    ports:
+      - "127.0.0.1:8080:8080"
+    read_only: true
+    tmpfs:
+      - /tmp
+
+volumes:
+  pgdata:
