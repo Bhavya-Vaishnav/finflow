@@ -1,5 +1,5 @@
 # Shared by all applications: docker build --build-arg MODULE=services/identity-org-service .
-FROM maven:3.9-eclipse-temurin-21 AS build
+FROM maven:3.10.2-eclipse-temurin-27 AS build
 ARG MODULE
 WORKDIR /src
 COPY . .
