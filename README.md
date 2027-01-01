@@ -4,7 +4,7 @@ Multi-tenant financial management and double-entry accounting backend for small 
 Requirements: [SRS v1.1](docs/srs) with [approved amendments](docs/srs/v1.2-amendments.md).
 Decisions: [docs/adr](docs/adr).
 
-**Status:** M0, repository foundation. No business features yet.
+**Status:** M1 in progress: Identity and Organization database schema. No business APIs yet.
 
 ## Layout
 
