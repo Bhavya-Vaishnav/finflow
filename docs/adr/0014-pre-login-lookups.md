@@ -1,6 +1,6 @@
 # 0014. Finding the tenant before sign-in
 
-Status: Proposed (approve by merging)
+Status: Accepted (merged in PR #5)
 
 ## Decision
 

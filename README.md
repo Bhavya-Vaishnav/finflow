@@ -16,8 +16,10 @@ Decisions: [docs/adr](docs/adr).
 | `gateway` | API gateway, no routes until M1.5 (port 8080) |
 | `deploy/compose` | Local environment |
 
-Inside a service, code is packaged by module, then layer: `<module>/{api,application,domain,infrastructure}`.
-ArchUnit enforces the dependency direction.
+Inside a service, code is packaged by module, then role: `<module>/{controller,service,entity,repository,dto}`
+(with optional `adapter`/`config` packages for technical adapters).
+ArchUnit enforces the dependency direction. Persistence uses Spring Data JPA / Hibernate
+(`ddl-auto: validate`) over Flyway migrations, with `@Query` / `@NativeQuery` for custom queries.
 
 ## Prerequisites
 
