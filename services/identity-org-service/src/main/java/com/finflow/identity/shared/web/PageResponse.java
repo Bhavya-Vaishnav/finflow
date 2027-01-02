@@ -1,0 +1,15 @@
+package com.finflow.identity.shared.web;
+
+import java.util.List;
+
+public record PageResponse<T>(List<T> items, int page, int size, long totalElements, int totalPages) {
+
+    public PageResponse {
+        items = List.copyOf(items);
+    }
+
+    public static <T> PageResponse<T> of(List<T> items, PageRequest request, long totalElements) {
+        int totalPages = totalElements == 0 ? 0 : (int) Math.ceil((double) totalElements / request.size());
+        return new PageResponse<>(items, request.page(), request.size(), totalElements, totalPages);
+    }
+}
