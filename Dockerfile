@@ -6,7 +6,7 @@ COPY . .
 RUN --mount=type=cache,target=/root/.m2,sharing=locked mvn -B -ntp -q -pl "${MODULE}" -am package -DskipTests
 RUN java -Djarmode=tools -jar "${MODULE}/target/app.jar" extract --layers --destination /extracted
 
-FROM eclipse-temurin:21-jre
+FROM eclipse-temurin:25-jre
 RUN apt-get update \
     && apt-get install -y --no-install-recommends curl \
     && rm -rf /var/lib/apt/lists/* \
