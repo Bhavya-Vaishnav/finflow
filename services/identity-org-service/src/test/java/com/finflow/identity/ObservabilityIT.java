@@ -42,10 +42,17 @@ class ObservabilityIT extends AbstractPostgresIT {
     void echoesAndLogsCorrelationId(CapturedOutput output) throws IOException, InterruptedException {
         HttpResponse<String> response = get("/no-such-resource", "m0-test-123");
 
+        assertThat(response.statusCode()).isEqualTo(401);
         assertThat(response.headers().firstValue(CorrelationId.HEADER)).contains("m0-test-123");
+        // CorrelationIdFilter logs after chain.doFilter returns, which can trail socket flush on fast 401 responses.
+        long deadline = System.nanoTime() + 2_000_000_000L;
+        while (!output.getOut().contains("request completed method=GET status=401")
+                && System.nanoTime() < deadline) {
+            Thread.sleep(10);
+        }
         assertThat(output.getOut())
                 .contains("\"correlationId\":\"m0-test-123\"")
-                .contains("request completed method=GET status=404");
+                .contains("request completed method=GET status=401");
     }
 
     private HttpResponse<String> get(String path, String correlationId)

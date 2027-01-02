@@ -22,10 +22,11 @@ class ArchitectureTest {
 
     @Test
     void layersPointInwards() {
-        ArchitectureRules.domainIsIndependent(ROOT).check(production);
-        ArchitectureRules.applicationDoesNotDependOnAdapters(ROOT).check(production);
-        ArchitectureRules.apiDoesNotDependOnInfrastructure(ROOT).check(production);
-        ArchitectureRules.aspectsDoNotDependOnDomain(ROOT).check(production);
+        ArchitectureRules.entitiesAreIndependent(ROOT).check(production);
+        ArchitectureRules.controllersDoNotBypassServices(ROOT).check(production);
+        ArchitectureRules.repositoriesStayBelowServices(ROOT).check(production);
+        ArchitectureRules.servicesDoNotDependOnAdaptersOrControllers(ROOT).check(production);
+        ArchitectureRules.aspectsDoNotDependOnEntities(ROOT).check(production);
     }
 
     @ParameterizedTest
@@ -42,7 +43,7 @@ class ArchitectureTest {
     /** Proves the rules really fail: the fixture package breaks them on purpose. */
     @Test
     void rulesRejectPlantedViolations() {
-        assertThatThrownBy(() -> ArchitectureRules.domainIsIndependent(FIXTURE).check(fixture))
+        assertThatThrownBy(() -> ArchitectureRules.entitiesAreIndependent(FIXTURE).check(fixture))
                 .isInstanceOf(AssertionError.class);
         assertThatThrownBy(() -> ArchitectureRules.moduleInternalsArePrivate(FIXTURE, "iam").check(fixture))
                 .isInstanceOf(AssertionError.class);

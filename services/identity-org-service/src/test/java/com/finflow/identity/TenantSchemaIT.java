@@ -166,6 +166,23 @@ class TenantSchemaIT extends AbstractPostgresIT {
                 WHERE p.prosecdef AND a.grantee = 0""")).isEmpty();
     }
 
+    @Test
+    void organizationContactColumnsWorkUnderRls() throws SQLException {
+        Tenant first = createTenant();
+        Tenant second = createTenant();
+        useTenant(first.organizationId());
+
+        update("UPDATE organization SET contact_email = 'ops@example.com', contact_phone = '+91-9876543210' WHERE id = ?",
+                first.organizationId());
+        assertThat(strings("SELECT contact_email FROM organization WHERE id = ?", first.organizationId()))
+                .containsExactly("ops@example.com");
+        assertThat(strings("SELECT contact_phone FROM organization WHERE id = ?", first.organizationId()))
+                .containsExactly("+91-9876543210");
+
+        useTenant(second.organizationId());
+        assertThat(strings("SELECT contact_email FROM organization WHERE id = ?", first.organizationId())).isEmpty();
+    }
+
     /** Fails when a later migration adds a table and forgets row-level security. */
     @Test
     void everyTableHasRowLevelSecurity() throws SQLException {
