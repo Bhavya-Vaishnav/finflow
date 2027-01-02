@@ -8,11 +8,23 @@ spring:
     password: ${IDENTITY_APP_PASSWORD}
     hikari:
       maximum-pool-size: 10
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
   flyway:
     # Separate migration role (NFR-SEC-006).
     url: ${spring.datasource.url}
     user: identity_migrator
     password: ${IDENTITY_MIGRATOR_PASSWORD}
+  jackson:
+    deserialization:
+      # Reject unknown JSON properties on API requests (NFR-SEC-010).
+      fail-on-unknown-properties: true
   lifecycle:
     timeout-per-shutdown-phase: 30s
 
@@ -32,6 +44,17 @@ management:
       group:
         readiness:
           include: readinessState,db
+
+finflow:
+  service-name: ${spring.application.name}
+  jwt:
+    issuer: ${JWT_ISSUER:https://identity.finflow.local}
+    audience: ${JWT_AUDIENCE:finflow-api}
+    access-token-ttl: ${JWT_ACCESS_TOKEN_TTL:15m}
+    refresh-token-ttl: ${JWT_REFRESH_TOKEN_TTL:7d}
+    refresh-family-ttl: ${JWT_REFRESH_FAMILY_TTL:30d}
+    clock-skew: ${JWT_CLOCK_SKEW:30s}
+    signing-keys-json: ${JWT_SIGNING_KEYS_JSON:}
 
 logging:
   structured:
